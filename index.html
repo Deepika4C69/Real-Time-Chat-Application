@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ConnectChat - Real Time Chat Application</title>
+    <style>
+        /* Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            transition: all 0.3s ease;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header Styles */
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .auth-buttons {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 8px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-login {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .btn-signup {
+            background-color: #2ecc71;
+            color: white;
+        }
+        
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 60px 20px;
+            background: linear-gradient(135deg, #3498db, #2c3e50);
+            color: white;
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 40px;
+        }
+        
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 30px;
+        }
+        
+        .features {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-top: 40px;
+        }
+        
+        .feature-card {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 10px;
+            width: 250px;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            width: 100%;
+            max-width: 400px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            animation: modalFadeIn 0.3s ease;
+        }
+        
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background-color: #2c3e50;
+            color: white;
+        }
+        
+        .modal-title {
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            cursor: pointer;
+            background-color: #f8f9fa;
+            transition: all 0.3s ease;
+        }
+        
+        .tab.active {
+            background-color: white;
+            border-bottom: 3px solid #3498db;
+            font-weight: 500;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 20px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        /* Chat Interface (hidden by default) */
+        .chat-interface {
+            display: none;
+            height: 100vh;
+            background-color: #f5f5f5;
+        }
+        
+        .chat-container {
+            display: flex;
+            height: calc(100vh - 60px);
+        }
+        
+        .sidebar {
+            width: 300px;
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .chat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background-color: #34495e;
+            border-bottom: 1px solid #3d5166;
+        }
+        
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #3498db;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .chat-actions {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .chat-action-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+        
+        .chat-list {
+            margin-top: 20px;
+        }
+        
+        .chat-item {
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .chat-item:hover {
+            background-color: #34495e;
+        }
+        
+        .chat-item.active {
+            background-color: #3498db;
+        }
+        
+        .chat-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #7f8c8d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .chat-info {
+            flex: 1;
+        }
+        
+        .chat-name {
+            font-weight: 500;
+        }
+        
+        .chat-preview {
+            font-size: 0.8rem;
+            opacity: 0.8;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .chat-time {
+            font-size: 0.7rem;
+            opacity: 0.6;
+        }
+        
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .message-area {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: #e6ebee;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            max-width: 70%;
+        }
+        
+        .message.received {
+            align-self: flex-start;
+        }
+        
+        .message.sent {
+            align-self: flex-end;
+        }
+        
+        .message-content {
+            padding: 10px 15px;
+            border-radius: 18px;
+            position: relative;
+        }
+        
+        .message.received .message-content {
+            background-color: white;
+            border-top-left-radius: 5px;
+        }
+        
+        .message.sent .message-content {
+            background-color: #3498db;
+            color: white;
+            border-top-right-radius: 5px;
+        }
+        
+        .message-sender {
+            font-weight: 500;
+            margin-bottom: 5px;
+            font-size: 0.8rem;
+        }
+        
+        .message-time {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            text-align: right;
+            margin-top: 5px;
+        }
+        
+        .input-area {
+            padding: 15px;
+            background-color: white;
+            border-top: 1px solid #ddd;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .message-input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            font-size: 1rem;
+        }
+        
+        .send-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+        
+        .attachment-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #f8f9fa;
+            color: #7f8c8d;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+        
+        /* Features indicators */
+        .features-indicator {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .feature-badge {
+            background-color: #2c3e50;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Utility Classes */
+        .text-center {
+            text-align: center;
+        }
+        
+        .mt-20 {
+            margin-top: 20px;
+        }
+        
+        /* Target pseudo-classes for interactivity */
+        #login-tab:target ~ .tab-content.login-content,
+        #signup-tab:target ~ .tab-content.signup-content {
+            display: block;
+        }
+        
+        #login-tab:target ~ .tabs .tab[href="#login-tab"],
+        #signup-tab:target ~ .tabs .tab[href="#signup-tab"] {
+            background-color: white;
+            border-bottom: 3px solid #3498db;
+            font-weight: 500;
+        }
+        
+        #login-modal:target,
+        #signup-modal:target,
+        #chat-interface:target {
+            display: flex;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .chat-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: 200px;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .feature-card {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Landing Page -->
+    <div id="landing-page">
+        <header>
+            <div class="container header-content">
+                <div class="logo">ConnectChat</div>
+                <div class="auth-buttons">
+                    <a href="#login-modal" class="btn btn-login">Login</a>
+                    <a href="#signup-modal" class="btn btn-signup">Sign Up</a>
+                </div>
+            </div>
+        </header>
+        
+        <section class="hero">
+            <div class="container">
+                <h1>Connect Instantly with Real-Time Chat</h1>
+                <p>Experience seamless messaging, voice and video calls, secure file sharing, and end-to-end encrypted group chats.</p>
+                
+                <div class="features">
+                    <div class="feature-card">
+                        <div class="feature-icon">💬</div>
+                        <h3>Real-Time Messaging</h3>
+                        <p>Instant message delivery with typing indicators</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📞</div>
+                        <h3>Voice & Video Calls</h3>
+                        <p>High quality calls with friends and groups</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🔒</div>
+                        <h3>End-to-End Encryption</h3>
+                        <p>Your conversations stay private and secure</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <!-- Login Modal -->
+    <div id="login-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Welcome Back</div>
+                <a href="#" class="close-btn">&times;</a>
+            </div>
+            
+            <div id="auth-tabs">
+                <div class="tabs">
+                    <a href="#login-tab" class="tab">Login</a>
+                    <a href="#signup-tab" class="tab">Sign Up</a>
+                </div>
+                
+                <div class="tab-content login-content active">
+                    <form>
+                        <div class="form-group">
+                            <label for="login-email">Email</label>
+                            <input type="email" id="login-email" placeholder="Enter your email">
+                        </div>
+                        <div class="form-group">
+                            <label for="login-password">Password</label>
+                            <input type="password" id="login-password" placeholder="Enter your password">
+                        </div>
+                        <a href="#chat-interface" class="submit-btn">Login</a>
+                    </form>
+                    <div class="text-center mt-20">
+                        <a href="#">Forgot password?</a>
+                    </div>
+                </div>
+                
+                <div class="tab-content signup-content">
+                    <form>
+                        <div class="form-group">
+                            <label for="signup-name">Full Name</label>
+                            <input type="text" id="signup-name" placeholder="Enter your full name">
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-email">Email</label>
+                            <input type="email" id="signup-email" placeholder="Enter your email">
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-password">Password</label>
+                            <input type="password" id="signup-password" placeholder="Create a password">
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-confirm">Confirm Password</label>
+                            <input type="password" id="signup-confirm" placeholder="Confirm your password">
+                        </div>
+                        <a href="#chat-interface" class="submit-btn">Create Account</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Signup Modal (same as login but shown via target pseudo-class) -->
+    <div id="signup-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Join ConnectChat</div>
+                <a href="#" class="close-btn">&times;</a>
+            </div>
+            
+            <div id="auth-tabs">
+                <div class="tabs">
+                    <a href="#login-tab" class="tab">Login</a>
+                    <a href="#signup-tab" class="tab active">Sign Up</a>
+                </div>
+                
+                <div class="tab-content login-content">
+                    <form>
+                        <div class="form-group">
+                            <label for="login-email">Email</label>
+                            <input type="email" id="login-email" placeholder="Enter your email">
+                        </div>
+                        <div class="form-group">
+                            <label for="login-password">Password</label>
+                            <input type="password" id="login-password" placeholder="Enter your password">
+                        </div>
+                        <a href="#chat-interface" class="submit-btn">Login</a>
+                    </form>
+                    <div class="text-center mt-20">
+                        <a href="#">Forgot password?</a>
+                    </div>
+                </div>
+                
+                <div class="tab-content signup-content active">
+                    <form>
+                        <div class="form-group">
+                            <label for="signup-name">Full Name</label>
+                            <input type="text" id="signup-name" placeholder="Enter your full name">
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-email">Email</label>
+                            <input type="email" id="signup-email" placeholder="Enter your email">
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-password">Password</label>
+                            <input type="password" id="signup-password" placeholder="Create a password">
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-confirm">Confirm Password</label>
+                            <input type="password" id="signup-confirm" placeholder="Confirm your password">
+                        </div>
+                        <a href="#chat-interface" class="submit-btn">Create Account</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Chat Interface (hidden by default) -->
+    <div id="chat-interface" class="chat-interface">
+        <header>
+            <div class="container header-content">
+                <div class="logo">ConnectChat</div>
+                <div class="user-profile">
+                    <div class="user-avatar">JS</div>
+                    <span>John Smith</span>
+                </div>
+            </div>
+        </header>
+        
+        <div class="chat-container">
+            <div class="sidebar">
+                <div class="chat-header">
+                    <h3>Chats</h3>
+                    <div class="chat-actions">
+                        <button class="chat-action-btn">✚</button>
+                        <button class="chat-action-btn">⚙️</button>
+                    </div>
+                </div>
+                
+                <div class="chat-list">
+                    <div class="chat-item active">
+                        <div class="chat-avatar">AD</div>
+                        <div class="chat-info">
+                            <div class="chat-name">Alex Davis</div>
+                            <div class="chat-preview">Hey, how's the project going?</div>
+                        </div>
+                        <div class="chat-time">10:30 AM</div>
+                    </div>
+                    
+                    <div class="chat-item">
+                        <div class="chat-avatar">MJ</div>
+                        <div class="chat-info">
+                            <div class="chat-name">Marketing Team</div>
+                            <div class="chat-preview">Sarah: The new campaign looks great!</div>
+                        </div>
+                        <div class="chat-time">Yesterday</div>
+                    </div>
+                    
+                    <div class="chat-item">
+                        <div class="chat-avatar">EC</div>
+                        <div class="chat-info">
+                            <div class="chat-name">Emma Clark</div>
+                            <div class="chat-preview">Sent a photo</div>
+                        </div>
+                        <div class="chat-time">Monday</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chat-main">
+                <div class="message-area">
+                    <div class="message received">
+                        <div class="message-sender">Alex Davis</div>
+                        <div class="message-content">
+                            Hey John! How's the project coming along?
+                        </div>
+                        <div class="message-time">10:30 AM</div>
+                    </div>
+                    
+                    <div class="message sent">
+                        <div class="message-content">
+                            It's going well! I've just finished the frontend design.
+                        </div>
+                        <div class="message-time">10:32 AM</div>
+                    </div>
+                    
+                    <div class="message received">
+                        <div class="message-content">
+                            That's great! Can you share the mockups with me?
+                        </div>
+                        <div class="message-time">10:33 AM</div>
+                    </div>
+                    
+                    <div class="message sent">
+                        <div class="message-content">
+                            Sure, I'll send them over in a few minutes.
+                        </div>
+                        <div class="message-time">10:34 AM</div>
+                    </div>
+                </div>
+                
+                <div class="input-area">
+                    <button class="attachment-btn">📎</button>
+                    <input type="text" class="message-input" placeholder="Type a message...">
+                    <button class="send-btn">➤</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Feature Indicators -->
+        <div class="features-indicator">
+            <div class="feature-badge">
+                <span>🔒</span> End-to-End Encryption Active
+            </div>
+            <div class="feature-badge">
+                <span>☁️</span> Cloud Sync Enabled
+            </div>
+        </div>
+    </div>
+</body>
+</html>
